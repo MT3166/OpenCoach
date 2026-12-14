@@ -22,7 +22,8 @@ def session_data(request):
         if user.is_staff or student:
             identity = {'id':user.id,'username':user.username,'role':'coach' if user.is_staff else 'student',
                         'display_name':settings.COACH_NAME if user.is_staff else student.name}
-    return {'user':identity,'brand':brand,'csrf_token':get_token(request)}
+    return {'user':identity,'brand':brand,'csrf_token':get_token(request),
+            'features':{'corrections_enabled':settings.OPENCOACH_CORRECTIONS_ENABLED}}
 
 class LoginInput(InputSerializer):
     username = serializers.CharField(max_length=150)

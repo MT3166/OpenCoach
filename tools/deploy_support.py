@@ -8,7 +8,7 @@ SOURCE_DIRS = {'coaching', 'opencoach', 'templates', 'static'}
 FRONTEND_FILES = {'frontend/package.json','frontend/package-lock.json','frontend/index.html',
                   'frontend/tsconfig.json','frontend/vite.config.ts'}
 
-def validate_env(text):
+def env_values(text):
     if len(text) > 65536:
         raise RuntimeError('应用配置文件过大')
     values = {}
@@ -20,6 +20,10 @@ def validate_env(text):
             raise RuntimeError('应用配置格式无效')
         key, value = line.split('=', 1)
         values[key.strip()] = value.strip().strip('\"\'')
+    return values
+
+def validate_env(text):
+    values=env_values(text)
     if values.get('OPENCOACH_PORT') != '8001' or values.get('DJANGO_DEBUG') != '0':
         raise RuntimeError('测试部署配置必须使用端口8001且关闭DEBUG')
     if len(values.get('DJANGO_SECRET_KEY', '')) < 32:
@@ -32,6 +36,10 @@ def validate_env(text):
         raise RuntimeError('应用数据路径必须为独立挂载目录/app/data')
     if values.get('DJANGO_SECURE_COOKIES') != '1':
         raise RuntimeError('HTTPS域名入口必须开启Secure Cookie')
+    if values.get('OPENCOACH_CORRECTIONS_ENABLED','0') not in ['0','1']:
+        raise RuntimeError('更正开关只接受0或1')
+    if values.get('OPENCOACH_CORRECTIONS_ENABLED')=='1' and values.get('OPENCOACH_FRONTEND_ENABLED','1')!='1':
+        raise RuntimeError('开放更正必须使用新版Vue界面')
 
 def source_name(name):
     if not isinstance(name, str):
@@ -71,7 +79,7 @@ def validate_frontend_build(root):
     import re
     folder = root / 'frontend' / 'dist'
     index = folder / 'index.html'
-    if not index.is_file() or index.is_symlink() or folder.resolve() != folder.absolute():
+    if not index.is_file() or index.is_symlink() or folder.resolve() != root.resolve() / 'frontend' / 'dist':
         raise RuntimeError('请先构建前端生产版本')
     html = index.read_text(encoding='utf-8')
     if '/src/' in html or 'localhost:' in html or 'impeccable' in html.lower():
@@ -93,8 +101,34 @@ def frontend_env(text, flag):
         raise RuntimeError('前端开关只接受0或1')
     setting = 'OPENCOACH_FRONTEND_ENABLED=' + str(flag)
     if re.search(r'^\s*OPENCOACH_FRONTEND_ENABLED\s*=',text,re.M):
-        return re.sub(r'^\s*OPENCOACH_FRONTEND_ENABLED\s*=.*$',setting,text,flags=re.M).rstrip()+'\n'
-    return text.rstrip()+'\n'+setting+'\n'
+        result=re.sub(r'^\s*OPENCOACH_FRONTEND_ENABLED\s*=.*$',setting,text,flags=re.M).rstrip()+'\n'
+    else:
+        result=text.rstrip()+'\n'+setting+'\n'
+    validate_env(result)
+    return result
+
+def corrections_env(text, flag):
+    import re
+    validate_env(text)
+    if flag not in [0,1]:
+        raise RuntimeError('更正开关只接受0或1')
+    lines=[line for line in text.splitlines() if not re.match(r'^\s*OPENCOACH_CORRECTIONS_ENABLED\s*=',line)]
+    result='\n'.join(lines).rstrip()+'\nOPENCOACH_CORRECTIONS_ENABLED='+str(flag)+'\n'
+    validate_env(result)
+    return result
+
+def rollback_allowed(has_corrections, target_enabled, candidate_compatible):
+    return candidate_compatible or not (has_corrections or target_enabled)
+
+def release_with_recovery(has_corrections, target_enabled, candidate_compatible, start, verify, restore):
+    if not rollback_allowed(has_corrections,target_enabled,candidate_compatible):
+        raise RuntimeError('缺少可读取更正账目的恢复镜像，停止切换')
+    try:
+        start()
+        verify()
+    except Exception:
+        restore()
+        raise
 
 def sync_manifest(sftp, target, files):
     manifest = target + '/.source-files.json'

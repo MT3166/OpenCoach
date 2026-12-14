@@ -39,14 +39,6 @@ class DeploymentSupportTests(SimpleTestCase):
             (root/'frontend/dist/static/h5/main-Abc12345.js').write_text('production',encoding='utf-8')
             self.assertEqual(validate_frontend_build(root),['/static/h5/main-Abc12345.js'])
 
-    def test_frontend_flag_preserves_existing_configuration(self):
-        from tools.deploy_support import frontend_env
-        original=self.env()+'COACH_NAME=林教练\n'
-        changed=frontend_env(original,1)
-        self.assertIn('COACH_NAME=林教练\n',changed)
-        self.assertIn('OPENCOACH_FRONTEND_ENABLED=1\n',changed)
-        self.assertEqual(frontend_env(changed,0).count('OPENCOACH_FRONTEND_ENABLED='),1)
-
     def test_frontend_source_and_artifacts_are_allowed(self):
         for name in ['frontend/package.json','frontend/package-lock.json','frontend/src/pages/CoachRecord.vue','frontend/dist/index.html','frontend/dist/static/h5/index-Abc12345.js']:
             with self.subTest(name=name):

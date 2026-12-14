@@ -46,10 +46,10 @@ def until(check, description):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='five-stages-') as temporary:
-        env = {**os.environ, 'OPENCOACH_DATA_DIR':temporary, 'OPENCOACH_FRONTEND_ENABLED':'1',
+        env = {**os.environ, 'OPENCOACH_DATA_DIR':temporary,
                'DJANGO_DEBUG':'1', 'DJANGO_ALLOWED_HOSTS':'127.0.0.1,localhost',
                'DJANGO_SETTINGS_MODULE':'opencoach.settings', 'DJANGO_SECRET_KEY':secrets.token_urlsafe(48)}
-        os.environ.update({key:env[key] for key in ('OPENCOACH_DATA_DIR','OPENCOACH_FRONTEND_ENABLED',
+        os.environ.update({key:env[key] for key in ('OPENCOACH_DATA_DIR',
             'DJANGO_DEBUG','DJANGO_ALLOWED_HOSTS','DJANGO_SETTINGS_MODULE','DJANGO_SECRET_KEY')})
         subprocess.run([sys.executable,'manage.py','migrate','--noinput'],cwd=ROOT,env=env,check=True,capture_output=True)
         sys.path.insert(0,str(ROOT))

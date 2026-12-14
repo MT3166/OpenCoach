@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Exercise, Plan } from '../api/types'
 import { write } from '../api/client'
@@ -8,9 +8,19 @@ import { today } from '../lib/format'
 import Field from './Field.vue'
 import ExerciseEditor from './ExerciseEditor.vue'
 import FormFeedback from './FormFeedback.vue'
-const props=defineProps<{studentId:number;bookingId?:number}>()
+const props=defineProps<{studentId:number;bookingId?:number;initialExercises?:Exercise[]}>()
 const title=ref('课后练习'),day=ref(today()),note=ref('')
-const rows=ref<Exercise[]>([{name:'',sets:null,reps:null,weight:null,duration:null}])
+function copyExercises(exercises?: Exercise[]): Exercise[] {
+  return exercises?.length ? exercises.map(exercise => ({ ...exercise }))
+    : [{ name: '', sets: null, reps: null, weight: null, duration: null }]
+}
+const rows = ref(copyExercises(props.initialExercises))
+let initialRows = JSON.stringify(rows.value)
+watch(() => props.initialExercises, exercises => {
+  if (JSON.stringify(rows.value) !== initialRows) return
+  rows.value = copyExercises(exercises)
+  initialRows = JSON.stringify(rows.value)
+})
 const {busy,error,run}=useAction(),router=useRouter()
 async function save(){const result=await run(() => write<Plan>('/api/v1/coach/plans/',{student_id:props.studentId,booking_id:props.bookingId || null,title:title.value,due_date:day.value,exercises:rows.value,note:note.value}));if(result)await router.push(`/coach/plans/${result.id}/`)}
 </script>

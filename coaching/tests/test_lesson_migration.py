@@ -27,7 +27,7 @@ class LessonMigrationTests(TransactionTestCase):
             expected=(student.pk,item.pk,purchased.pk,charge.pk,record.pk)
         finally:
             executor=MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes())
+            executor.migrate(executor.loader.graph.leaf_nodes('coaching'))
         from coaching.models import Student,Booking,CreditEntry,TrainingRecord,DirectLesson
         self.assertEqual(Student.objects.get(pk=expected[0]).name,'迁移学员')
         self.assertEqual(Booking.objects.get(pk=expected[1]).status,'completed')

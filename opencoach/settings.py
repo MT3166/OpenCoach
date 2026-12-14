@@ -30,12 +30,11 @@ ROOT_URLCONF = 'opencoach.urls'
 WSGI_APPLICATION = 'opencoach.wsgi.application'
 TEMPLATES = [{
     'BACKEND': 'django.template.backends.django.DjangoTemplates',
-    'DIRS': [BASE_DIR / 'templates'], 'APP_DIRS': True,
+    'DIRS': [], 'APP_DIRS': True,
     'OPTIONS': {'context_processors': [
         'django.template.context_processors.request',
         'django.contrib.auth.context_processors.auth',
         'django.contrib.messages.context_processors.messages',
-        'coaching.context.brand',
     ]},
 }]
 DATA_DIR = Path(os.getenv('OPENCOACH_DATA_DIR', str(BASE_DIR / 'data')))
@@ -60,7 +59,7 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 FRONTEND_DIST = BASE_DIR / 'frontend' / 'dist'
-OPENCOACH_FRONTEND_ENABLED = os.getenv('OPENCOACH_FRONTEND_ENABLED','0') == '1'
+OPENCOACH_CORRECTIONS_ENABLED = os.getenv('OPENCOACH_CORRECTIONS_ENABLED', '0') == '1'
 if (FRONTEND_DIST / 'static').is_dir():
     STATICFILES_DIRS.append(FRONTEND_DIST / 'static')
 WHITENOISE_IMMUTABLE_FILE_TEST = r'^/static/h5/.+-[A-Za-z0-9_-]{8,}\.(?:js|css)$'

@@ -7,6 +7,7 @@ from coaching import accounts, booking
 from coaching.models import Student, CreditEntry, Kind, Booking
 from .common import CoachView, StudentView, InputSerializer, StrictIntegerField, validated, success, paginate, query_choice
 from .serializers import student_data, wallets, credit_data
+from .ledger import ledger_data
 
 class StudentInput(InputSerializer):
     name = serializers.CharField(max_length=50)
@@ -36,13 +37,14 @@ def attendance(student):
     return {'period':month.strftime('%Y-%m'),'scheduled_attended':arrived,'scheduled_missed':missed,
             'scheduled_cancelled':booked.filter(status='cancelled').count(),
             'pending':booked.filter(status='booked',session__start__lte=timezone.now()).count(),
-            'direct_attended':student.direct_lessons.filter(occurred_on__gte=month,occurred_on__lte=today).count(),
+            'direct_attended':student.direct_lessons.filter(occurred_on__gte=month,occurred_on__lte=today,void_correction__isnull=True).count(),
             'scheduled_rate':round(arrived/(arrived+missed)*100,1) if arrived+missed else None}
 
 class StudentDetailView(CoachView):
     def get(self, request, pk):
-        student = get_object_or_404(Student,pk=pk)
-        return success({'student':student_data(student),'wallets':wallets(student),'attendance':attendance(student)})
+        student = get_object_or_404(Student.objects.select_related('user'), pk=pk)
+        return success({'student': student_data(student), 'wallets': wallets(student), 'attendance': attendance(student),
+                        'username': student.user.get_username() if student.user_id else None})
 
 class InviteStudentView(CoachView):
     def post(self, request, pk):
@@ -54,11 +56,7 @@ class InviteStudentView(CoachView):
 class StudentCreditsView(CoachView):
     def get(self, request, pk):
         student = get_object_or_404(Student,pk=pk)
-        queryset = student.credits.select_related('booking__session','direct_lesson').order_by('-created_at','-id')
-        kind = query_choice(request,'kind',Kind.values)
-        if kind:
-            queryset = queryset.filter(kind=kind)
-        return success(paginate(request,queryset,credit_data))
+        return success(ledger_data(request, student))
     def post(self, request, pk):
         student = get_object_or_404(Student,pk=pk)
         data = validated(CreditInput,request)
@@ -73,8 +71,4 @@ class ProfileView(StudentView):
 
 class CreditsView(StudentView):
     def get(self, request):
-        queryset = request.student.credits.select_related('booking__session','direct_lesson').order_by('-created_at','-id')
-        kind = query_choice(request,'kind',Kind.values)
-        if kind:
-            queryset = queryset.filter(kind=kind)
-        return success(paginate(request,queryset,credit_data))
+        return success(ledger_data(request, request.student))

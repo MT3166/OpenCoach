@@ -3,7 +3,8 @@ from rest_framework import serializers
 from coaching import training
 from coaching.errors import DomainError
 from coaching.models import Booking, Student, TrainingPlan, TrainingRecord, Submission
-from .common import CoachView, StudentView, InputSerializer, StrictIntegerField, validated, success, paginate, query_int
+from coaching.training_summary import weekly_training_summary
+from .common import CoachView, StudentView, InputSerializer, StrictIntegerField, validated, success, paginate, query_int, query_choice
 from .lessons import NoteInput
 from .serializers import plan_data, record_data, submission_data
 
@@ -76,3 +77,9 @@ class StudentRecordsView(StudentView):
     def get(self, request):
         queryset = TrainingRecord.objects.filter(booking__student=request.student).select_related('booking__session').order_by('-booking__session__start','-id')
         return success(paginate(request,queryset,record_data))
+
+
+class StudentTrainingSummaryView(StudentView):
+    def get(self, request):
+        period = query_choice(request, 'period', ('previous', 'current')) or 'previous'
+        return success(weekly_training_summary(request.student, period))

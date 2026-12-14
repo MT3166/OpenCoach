@@ -1,6 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { ensureSession, session } from './state/session'
-const router = createRouter({ history:createWebHistory(), routes:[
+const router = createRouter({
+  history: createWebHistory(),
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
+  routes: [
   { path:'/',redirect:() => session.value?.user?.role==='coach'?'/coach/':session.value?.user?'/student/':'/login/' },
   { path:'/login/',component:()=>import('./pages/LoginPage.vue') },
   { path:'/invite/:token/',component:()=>import('./pages/InvitePage.vue') },

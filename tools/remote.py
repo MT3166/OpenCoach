@@ -14,8 +14,8 @@ import time
 import shlex
 from datetime import datetime, timezone
 import paramiko
-from deploy_support import sync_manifest, validate_env, frontend_files, validate_frontend_build, frontend_env
-from deploy_checks import COMPARE_CODE, PREFLIGHT_NEW, PREFLIGHT_OLD
+from deploy_support import sync_manifest, validate_env, frontend_files, validate_frontend_build
+from deploy_checks import COMPARE_CODE, PREFLIGHT_NEW, PREFLIGHT_OLD, CORRECTION_PROBE_SETUP, CORRECTION_PROBE_READ
 
 HOST = '101.201.244.115'
 USERNAME = 'root'
@@ -78,7 +78,7 @@ def upload(client):
                 handle.write('OpenCoach test deployment v1')
         files = [ROOT / name for name in ['manage.py', 'requirements.txt', 'Dockerfile',
             'compose.yaml', 'Caddyfile', 'entrypoint.sh', '.dockerignore', '.env.example', 'README.md', 'tools/deploy_support.py', 'tools/deploy_checks.py']]
-        for directory in ['coaching', 'opencoach', 'templates', 'static']:
+        for directory in ['coaching', 'opencoach', 'static']:
             files.extend(path for path in (ROOT / directory).rglob('*')
                          if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc')
         from deploy_support import source_name
@@ -134,20 +134,6 @@ def preflight(client):
         if ':8001->' not in owned:
             raise RuntimeError('8001 已被其他服务使用，停止部署')
 
-def set_frontend(client, flag):
-    if flag is None:
-        return
-    with client.open_sftp() as sftp:
-        with sftp.open(TARGET+'/.env','r') as handle:
-            current=handle.read(65537).decode('utf-8')
-        content=frontend_env(current,flag)
-        staging=TARGET+'/.env-next-'+secrets.token_hex(4)
-        with sftp.open(staging,'wx') as handle:
-            handle.write(content.encode('utf-8'))
-        sftp.chmod(staging,0o600)
-        sftp.posix_rename(staging,TARGET+'/.env')
-    print('[frontend] entry setting updated after successful image build',flush=True)
-
 def encoded_python(code):
     payload=base64.b64encode(code.encode()).decode()
     return 'python -c '+shlex.quote('import base64;exec(base64.b64decode('+repr(payload)+'))')
@@ -165,17 +151,18 @@ def deployment_preflight(client, backup, stamp, prior):
         for name in ['db.sqlite3','original.sqlite3']:
             sftp.chown(folder+'/'+name,1000,1000)
             sftp.chmod(folder+'/'+name,0o600)
-    base='cd '+TARGET+' && docker run --rm --network none --env-file .env -e OPENCOACH_FRONTEND_ENABLED='
+    base='cd '+TARGET+' && docker run --rm --network none --env-file .env'
     mount=' -v '+shlex.quote(folder+':/app/data')+' '
-    run(client,base+'1'+mount+'opencoach-test-web '+encoded_python(COMPARE_CODE+PREFLIGHT_NEW),'new-image-preflight')
-    run(client,base+'0'+mount+shlex.quote(prior)+' '+encoded_python(PREFLIGHT_OLD),'rollback-compatibility-preflight')
+    run(client,base+mount+'opencoach-test-web '+encoded_python(COMPARE_CODE+PREFLIGHT_NEW),'new-image-preflight')
+    run(client,base+mount+shlex.quote(prior)+' '+encoded_python(PREFLIGHT_OLD),'rollback-compatibility-preflight')
+    run(client,base+mount+'opencoach-test-web '+encoded_python(CORRECTION_PROBE_SETUP+CORRECTION_PROBE_READ),'new-correction-ledger')
+    run(client,base+mount+shlex.quote(prior)+' '+encoded_python(CORRECTION_PROBE_READ),'rollback-correction-ledger')
     print('[preflight] isolated copy retained at '+folder,flush=True)
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['deploy', 'upload', 'command'])
     parser.add_argument('--command')
-    parser.add_argument('--frontend',type=int,choices=[0,1])
     parser.add_argument('--build-proxy')
     args = parser.parse_args()
     client = paramiko.SSHClient()
@@ -209,21 +196,15 @@ def main():
             deployment_preflight(client,backup,stamp,prior)
             final_backup='/app/data/backups/cutover-formal-'+stamp+'.sqlite3'
             run(client,compose+'exec -T web python manage.py backup_db --output '+final_backup,'final-cutover-backup')
-            with client.open_sftp() as sftp:
-                with sftp.open(TARGET+'/.env','r') as handle:
-                    config=handle.read(65537).decode('utf-8')
-            previous_flag=1 if any(line.strip()=='OPENCOACH_FRONTEND_ENABLED=1' for line in config.splitlines()) else 0
-            set_frontend(client,args.frontend)
             try:
                 run(client, compose + 'up -d --wait --wait-timeout 120', 'start')
+                code=COMPARE_CODE+'\ncompare_legacy(Path('+repr(final_backup)+'),Path("/app/data/db.sqlite3"))\n'
+                run(client,compose+'exec -T web '+encoded_python(code),'preserved-live-data')
             except Exception:
                 print('[rollback] new service did not pass health; restoring proven-compatible previous image',flush=True)
                 run(client,'docker tag '+shlex.quote(prior)+' opencoach-test-web','restore-image')
-                set_frontend(client,previous_flag)
                 run(client,compose+'up -d --no-build --force-recreate --wait --wait-timeout 120 web','restore-service')
                 raise
-            code=COMPARE_CODE+'\nfrom pathlib import Path\ncompare_legacy(Path('+repr(final_backup)+'),Path("/app/data/db.sqlite3"))\n'
-            run(client,compose+'exec -T web '+encoded_python(code),'preserved-live-data')
             run(client, compose + 'ps', 'status')
             print('[release] backup='+final_backup+' retained=opencoach-test-web:retained-'+stamp,flush=True)
         elif args.action == 'command':

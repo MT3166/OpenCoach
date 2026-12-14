@@ -4,6 +4,8 @@
 
 前端为 Vue 3 + TypeScript + Vite + Vue Router，后端为 Django + DRF JSON API。使用同域 Session、CSRF 与 SQLite，前端静态文件和 Python API 在同一镜像交付，运行阶段无需 Node。
 
+教练端、学员端、登录和邀请统一使用 Vue H5 入口。窄屏使用底部导航与单列布局，宽屏浏览器显示居中的同一套 H5。登录、邀请和周总结使用按需引入的 Vant 组件。
+
 ## 本地启动（Windows PowerShell）
 
 ```powershell
@@ -13,7 +15,6 @@ npm --prefix frontend ci --include=dev
 npm --prefix frontend run build
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py collectstatic --noinput
-$env:OPENCOACH_FRONTEND_ENABLED='1'
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
@@ -22,6 +23,14 @@ $env:OPENCOACH_FRONTEND_ENABLED='1'
 空实例用 `manage.py createsuperuser` 显式创建教练；学员从邀请加入。需要独立演示样本时再手动运行 `manage.py seed_demo`，该命令首次输出随机初始密码，重复运行不重置已有账号和课时。部署不会自动执行它，密码不记录在仓库。
 
 本地数据库位于 `data/db.sqlite3`，测试使用独立的 `data/test.sqlite3`。本地开发默认 DEBUG，服务器通过环境变量关闭。
+
+## 手机端训练周总结
+
+沿用 Vue 3 / TypeScript / Vite、Django / DRF 和同域 Session。新增 [Vant 4.10.2](static/licenses/vant.txt) 周期标签页，按需加载组件样式。肌肉图用本地 SVG，[MIT 授权](static/licenses/react-body-highlighter.txt)随静态文件分发。
+
+启动 H5 后，教练在直接记课详情或已完课预约中补写详细动作（例如高脚杯深蹲、俯身划船、死虫式）。学员登录同一个本地实例，在「记录」顶部查看上周或切换到本周。只读接口 `/api/v1/student/training-summary/` 依据当前学员汇总两类课程，按北京时间周一至周日统计；同一部位每天最多计 1 天。原型基于小型动作词表，未识别的动作会提示，文字备注和课后练习不参与肌群统计。无需新数据库迁移或周期任务。
+
+`0006_course_correction` 保留购课更正、直接记课作废和预约出勤更正流水。`OPENCOACH_CORRECTIONS_ENABLED=1` 开放教练更正入口，关闭后仍按更正后的账目读取。作废的直接记课从周报、工作台统计与最近授课学员中排除。发布前在独立数据库副本验证候选镜像和回退镜像均可读取更正账目。
 
 ## 验证
 
@@ -33,7 +42,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-Windows/Linux 116项后端测试覆盖 API、CSRF、角色与对象权限、旧业务、增量迁移、直接记课与预约争抢最后一次课时；3项 Node 原生测试覆盖在途请求失效、CSRF错误和退出失败后的私有数据隐藏。并发测试使用文件SQLite及独立连接，写事务为 IMMEDIATE。
+后端测试覆盖 H5 入口、API、CSRF、角色与对象权限、数据迁移、直接记课与预约并发。前端测试覆盖在途请求失效、CSRF 错误和退出失败后的私有数据隐藏。并发测试使用文件 SQLite，写事务为 IMMEDIATE。Windows 可在构建后运行 `python tools/verify_five_stages.py`，用独立演示库和 Chrome 验证候补、改期和续课等流程。
 
 不同教练实例的登录与 CSRF Cookie 名称从各自独立应用密钥派生，支持同一 IP 不同端口同时登录。训练重量最多保留两位小数，支持 0.25 kg 等常见增量。
 
@@ -59,13 +68,13 @@ Windows/Linux 116项后端测试覆盖 API、CSRF、角色与对象权限、旧�
 ```powershell
 npm --prefix frontend ci --include=dev
 npm --prefix frontend run build
-python tools/remote.py deploy --frontend 1
+python tools/remote.py deploy
 ```
 
 当前服务器若直接下载依赖过慢，可以仅在构建时使用机器已有的 127.0.0.1:7890 代理（不修改系统或代理配置）：
 
 ```powershell
-python tools/remote.py deploy --frontend 1 --build-proxy http://127.0.0.1:7890
+python tools/remote.py deploy --build-proxy http://127.0.0.1:7890
 ```
 
 服务器内维护：
@@ -80,9 +89,7 @@ docker compose -p opencoach-test exec -T web python manage.py backup_db --output
 
 备份命令使用 SQLite backup 接口生成一致快照，拒绝覆盖已存在的目标。恢复时先把备份复制到独立实例的 `data/db.sqlite3`，验证内容后再进行正式实例的替换。
 
-发布先保留当前镜像、创建一致备份，在 `data/preflight-<时间戳>/` 独立副本上验证新迁移、静态入口、API及旧镜像账目兼容；通过后生成最终切换备份并启动新服务。启动/健康失败会恢复已验证兼容的前一镜像与前端开关，数据库不降级。副本只含预检数据，不进入公网业务库。保留备份、旧镜像和副本，清理由后续维护明确执行。
-
-`OPENCOACH_FRONTEND_ENABLED=0` 可在当前新后端保留旧HTML入口作前端回退；新API仍可查直接课程。运行新账目后切回旧镜像必须先在恢复副本确认兼容，不能删除直接消课流水。当前初始旧镜像的兼容性已在真实数据副本验证。
+发布前保留当前镜像并创建一致备份。在 `data/preflight-<时间戳>/` 独立副本上验证迁移、H5 入口、API 和旧镜像的账目兼容性，再生成最终备份并启动新服务。启动或健康检查失败时，用原配置恢复已验证兼容的上一镜像。数据库保留当前版本。备份、旧镜像和副本由后续维护按需清理。
 
 公网实际流程和移动视口工具：
 

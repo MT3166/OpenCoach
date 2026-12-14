@@ -148,3 +148,54 @@ class Waitlist(models.Model):
             models.CheckConstraint(condition=(Q(status='promoted', booking__isnull=False, promoted_at__isnull=False)
                 | Q(status__in=['waiting','cancelled'], booking__isnull=True, promoted_at__isnull=True)), name='valid_waitlist_state'),
         ]
+
+class CourseCorrection(models.Model):
+    operation_key = models.UUIDField(unique=True)
+    action = models.CharField(max_length=20, choices=[('purchase_units','购课更正'),
+        ('direct_void','记课作废'),('booking_outcome','出勤更正')])
+    purchase_entry = models.ForeignKey(CreditEntry, null=True, blank=True,
+        on_delete=models.PROTECT, related_name='corrections')
+    credit_purchase = models.ForeignKey(CreditEntry, null=True, blank=True,
+        on_delete=models.PROTECT, related_name='course_adjustments')
+    direct_lesson = models.OneToOneField(DirectLesson, null=True, blank=True,
+        on_delete=models.PROTECT, related_name='void_correction')
+    booking = models.ForeignKey(Booking, null=True, blank=True,
+        on_delete=models.PROTECT, related_name='corrections')
+    before_units = models.PositiveIntegerField(null=True, blank=True)
+    after_units = models.PositiveIntegerField(null=True, blank=True)
+    before_status = models.CharField(max_length=20, blank=True, default='')
+    after_status = models.CharField(max_length=20, blank=True, default='')
+    delta = models.IntegerField()
+    expected_revision = models.PositiveIntegerField(default=0)
+    reason = models.CharField(max_length=500)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at','id']
+        constraints = [
+            models.CheckConstraint(name='correction_credit_purchase', condition=(
+                Q(action='purchase_units', credit_purchase__isnull=True)
+                | Q(action='booking_outcome', delta=0, credit_purchase__isnull=True)
+                | Q(action__in=['direct_void','booking_outcome'], delta__in=[-1,1], credit_purchase__isnull=False))),
+            models.CheckConstraint(name='valid_course_correction', condition=(
+                (Q(action='purchase_units', purchase_entry__isnull=False,
+                   direct_lesson__isnull=True, booking__isnull=True,
+                   before_units__isnull=False, after_units__isnull=False,
+                   before_status='', after_status='', delta=F('after_units')-F('before_units'))
+                 & ~Q(before_units=F('after_units')))
+                | Q(action='direct_void', purchase_entry__isnull=True,
+                    direct_lesson__isnull=False, booking__isnull=True,
+                    before_units__isnull=True, after_units__isnull=True,
+                    before_status='', after_status='', delta=1, expected_revision=0)
+                | (Q(action='booking_outcome', purchase_entry__isnull=True,
+                     direct_lesson__isnull=True, booking__isnull=False,
+                     before_units__isnull=True, after_units__isnull=True,
+                     before_status__in=['completed','no_show_charged','no_show_waived'],
+                     after_status__in=['completed','no_show_charged','no_show_waived','cancelled'],
+                     delta__in=[-1,0,1]) & ~Q(before_status=F('after_status'))))),
+            models.UniqueConstraint(fields=['purchase_entry','expected_revision'],
+                condition=Q(purchase_entry__isnull=False), name='one_purchase_correction_revision'),
+            models.UniqueConstraint(fields=['booking','expected_revision'],
+                condition=Q(booking__isnull=False), name='one_booking_correction_revision'),
+        ]

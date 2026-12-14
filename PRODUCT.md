@@ -67,7 +67,7 @@ web
 
 - 已确认的产品规格：docs/superpowers/specs/2026-10-11-opencoach-h5-design.md 。其中首轮服务器信息已被后续迁移记录取代。
 - 当前运行、演示和维护方式：README.md 。
-- 真实实现：coaching/、opencoach/、templates/、static/；技术栈以现有代码和 requirements.txt 为准。
+- 真实实现位于 `frontend/src/`、`coaching/`、`opencoach/` 和 `static/`。技术栈以现有代码和依赖清单为准。
 - 部署、HTTPS、公网登录、业务数据、备份恢复及重启验收：docs/superpowers/reviews/2026-10-11-server-migration.md 。
 - 现有界面截图：artifacts/coach-desktop-server.png、artifacts/student-mobile-server.png 。截图是既有界面的参考，后续工作需与当前代码核对。
 - 已批准的正式版 H5 技术方案：docs/superpowers/specs/2026-10-11-formal-frontend-options.md；实施计划：docs/superpowers/plans/2026-10-11-formal-h5-migration.md 。

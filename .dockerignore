@@ -11,7 +11,6 @@ MEMORY.md
 docs
 tools/remote.py
 tools/preview.py
-tools/smoke.py
 source.tar.gz
 .source-files.json
 .opencoach-test

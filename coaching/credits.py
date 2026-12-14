@@ -6,8 +6,18 @@ from .models import Booking, CreditEntry
 
 
 def lots(student, kind):
-    entries = list(CreditEntry.objects.filter(student=student, kind=kind).order_by('created_at', 'id'))
-    purchases = {item.pk: {'entry': item, 'units': item.units} for item in entries if item.entry_type == 'purchase'}
+    entries = CreditEntry.objects.filter(student=student, kind=kind).prefetch_related(
+        'corrections', 'course_adjustments',
+    ).order_by('created_at', 'id')
+    return remaining_lots(entries)
+
+
+def remaining_lots(entries):
+    purchases = {item.pk: {'entry': item, 'units': item.units, 'legacy_entries': []} for item in entries if item.entry_type == 'purchase'}
+    for lot in purchases.values():
+        entry = lot['entry']
+        lot['units'] += sum(event.delta for event in entry.corrections.all())
+        lot['units'] += sum(event.delta for event in entry.course_adjustments.all())
     legacy = []
     for item in entries:
         if item.entry_type != 'consume':
@@ -23,10 +33,22 @@ def lots(student, kind):
         for lot in purchases.values():
             used = min(left, max(0, lot['units']))
             lot['units'] -= used
+            if used:
+                lot['legacy_entries'].append(item.pk)
             left -= used
             if not left:
                 break
     return list(purchases.values())
+
+
+def original_purchase(charge):
+    purchase=charge.purchase
+    if purchase is None:
+        purchase=next((lot['entry'] for lot in lots(charge.student_id,charge.kind)
+                       if charge.pk in lot['legacy_entries']),None)
+    if not purchase or (purchase.student_id,purchase.kind,purchase.entry_type)!=(charge.student_id,charge.kind,'purchase'):
+        raise DomainError('原消课所属课包异常，请先核对账目')
+    return purchase
 
 
 def allocation(student, kind):

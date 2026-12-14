@@ -36,6 +36,8 @@ def update_lesson_note(lesson_id, actor, note=None, exercises=None):
     rows = optional_exercises(exercises) if exercises is not None else None
     with transaction.atomic():
         lesson = get_object_or_404(DirectLesson,pk=lesson_id)
+        if hasattr(lesson,'void_correction'):
+            raise DomainError('这次记课已作废，原记录只供回看')
         if note is not None:
             lesson.note = note
         if rows is not None:

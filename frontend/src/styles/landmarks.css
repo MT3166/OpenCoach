@@ -1,0 +1,129 @@
+.landmark {
+  --surface: #fff;
+  --forest: #124c3c;
+  --ink: #152f28;
+  --muted: #50665e;
+  --line: #e1e8e2;
+  --sage: #e6f3e9;
+  --heat-paper: #f1f6f1;
+  --heat-neutral: #a5b7ae;
+  --heat-0: #c5d3cd;
+  --heat-1: #82c9ad;
+  --heat-2: #359075;
+  --heat-3: #095b45;
+  --van-button-primary-background: var(--forest);
+  --van-button-primary-border-color: var(--forest);
+  --van-button-radius: 12px;
+  --van-button-default-height: 50px;
+  background: #f3f6f2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.landmark .app-header { border: 0; }
+.landmark .brand { gap: 8px; }
+.landmark .brand-mark { background: var(--forest); color: white; font-weight: 600; }
+.landmark .main { padding-top: 6px; }
+.landmark h1, .landmark h2, .landmark h3 { font-family: var(--body); font-weight: 650; letter-spacing: 0; }
+.landmark h1 { font-size: 25px; }
+.landmark h2 { font-size: 17px; }
+.landmark h2 small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.landmark .app-nav { background: white; }
+.landmark .app-nav > a.active { background: transparent; color: #006447; font-weight: 700; }
+.landmark .app-nav .active svg { stroke-width: 2.3; }
+.account-control { position: relative; flex: none; }
+.account-toggle, .account-options button, .inline-action, .desk-head a, .desk-title a, .spot-actions a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px;
+}
+.account-toggle { color: var(--muted); font-size: 13px; }
+.account-toggle svg { transform: rotate(90deg); width: 16px; }
+.account-options {
+  position: absolute; right: 0; z-index: 22; width: 168px; padding: 12px 16px 4px;
+  background: white; border-radius: 12px; box-shadow: 0 6px 24px #14352824;
+}
+.account-options span { display: block; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.desk-title, .desk-head, .spot-top, .day-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.desk-title { min-height: 44px; margin-bottom: 12px; }
+.desk-title > span, .desk-head > span { color: var(--muted); font-size: 13px; }
+.desk-title > :last-child:not(:only-child), .desk-head > :last-child:not(:only-child) { flex-shrink: 0; max-width: 58%; }
+.desk-title a:not(.button), .desk-head a:not(.button), .landmark .desk-head button:not(.button), .landmark .inline-action { color: #146048; font-size: 14px; font-weight: 550; }
+.desk-head a svg, .desk-title a svg, .inline-action svg { width: 16px; }
+.spotlight { background: #124c3c; color: #fff; border-radius: 20px; padding: 18px; }
+.next-lesson { display: block; }
+.spot-top { font-size: 14px; color: #d2eee1; margin-bottom: 8px; }
+.spot-time { font-size: 38px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 8px; }
+.spot-time span { font-size: 16px; font-weight: 450; letter-spacing: 0; color: #d2eee1; }
+.spotlight p { color: #e3f5ea; margin-top: 3px; }
+.spotlight .inline-action { color: #c5f3aa; }
+.spot-actions { display: flex; gap: 12px; margin-top: 16px; }
+.spot-actions a { flex: 1; min-height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; background: #ffffff18; }
+.spot-actions .highlight-action { flex: 1.6; color: #123d2e; background: #c7f1a9; }
+.desk-stats { display: flex; padding: 16px 0 2px; }
+.desk-stats a { flex: 1; display: grid; text-align: center; gap: 2px; color: var(--muted); font-size: 13px; }
+.desk-stats a + a { border-left: 1px solid #cedbd1; }
+.desk-stats strong { font-size: 22px; color: var(--ink); line-height: 1.25; }
+.desk-section, .quick-record fieldset {
+  background: white; border: 0; border-radius: 16px; padding: 10px 16px 12px; margin: 14px 0 0;
+}
+.desk-head { min-height: 42px; }
+.desk-row { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; min-height: 52px; padding: 10px 0; }
+.desk-row + .desk-row { border-top: 1px solid var(--line); }
+.desk-row strong { font-size: 15px; font-weight: 600; }
+.desk-row p { margin-top: 2px; font-size: 13px; }
+.landmark .due { color: #984a25; }
+.row-action { flex: none; border-radius: 9px; padding: 9px 12px; background: var(--sage); color: var(--forest); font-weight: 600; }
+.slot-time { flex: none; padding-right: 10px; border-right: 1px solid var(--line); }
+.upcoming .slot-time { color: #087858; }
+.desk-empty { padding: 8px 0; }
+.progress-total { color: var(--ink); }
+.progress-total b { font-size: 20px; }
+.day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 12px 0 4px; }
+.day-strip > div { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.day-strip span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f2f6f3; font-size: 14px; }
+.day-strip .trained span { background: var(--forest); color: white; }
+.day-strip .today span { outline: 2px solid var(--forest); outline-offset: 2px; }
+.weekly-focus { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 18px; align-items: center; }
+.weekly-focus .muscle-figures { gap: 4px; padding-inline: 4px; }
+.weekly-focus .muscle-figures svg { width: 100%; height: 126px; }
+.weekly-focus .muscle-figures > div { min-width: 0; flex: 1; }
+.landmark .weekly-focus .muscle-legend { display: none; }
+.weekly-focus h3 { margin-bottom: 6px; font-size: 14px; }
+.weekly-focus p { display: flex; justify-content: space-between; font-size: 13px; line-height: 2; }
+.feedback-preview { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.landmark .history-row { padding-block: 14px; gap: 12px; }
+.landmark .history-row small, .landmark .history-row p { font-size: 13px; }
+.quick-record fieldset { min-width: 0; padding-bottom: 16px; }
+.quick-record fieldset:first-child { margin-top: 0; }
+.quick-record .lookup { display: flex; align-items: center; padding: 0 12px; background: #f3f6f2; border-radius: 10px; }
+.quick-record .lookup input { border: 0; background: transparent; font-size: 16px; padding: 10px; }
+.quick-picker .desk-row span { color: var(--muted); font-size: 12px; }
+.quick-record .picked-student { color: var(--forest); }
+.recent-picks, .exercise-options, .picked-exercises, .body-options { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.recent-picks, .picked-exercises { margin: 10px 0; }
+.recent-picks span, .picked-exercises span { font-size: 13px; color: var(--muted); }
+.landmark .recent-picks button, .landmark .exercise-options button, .landmark .picked-exercises button, .landmark .body-options button {
+  padding: 0 11px; border-radius: 10px; background: #f1f5f1; font-size: 14px;
+}
+.day-field { border-top: 1px solid var(--line); padding-top: 10px; font-weight: 550; }
+.day-field input { width: 162px; max-width: 70%; font-size: 16px; padding: 8px; }
+.wallet-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.landmark .wallet-options button { display: grid; gap: 3px; border-radius: 10px; border: 1px solid var(--line); padding: 10px 5px; }
+.wallet-options span { color: var(--muted); font-size: 12px; }
+.landmark .wallet-options [aria-pressed=true] { background: var(--sage); border-color: var(--forest); }
+.landmark .body-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.landmark .body-options button { background: transparent; padding: 0; }
+.landmark .body-options [aria-pressed=true], .landmark .exercise-options [aria-pressed=true] { background: var(--forest); color: white; }
+.exercise-options { border-top: 1px solid var(--line); padding: 10px 0; }
+.landmark .desk-head .exercise-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; }
+.exercise-help { font-size: 13px; margin: 2px 0 12px; }
+.picked-exercises button { display: inline-flex; align-items: center; gap: 4px; }
+.picked-exercises svg { width: 15px; }
+.quick-record .van-button { margin-top: 14px; font-weight: 600; font-size: 16px; }
+.quick-record .field textarea { font-size: 16px; }
+.booking-confirm .desk-row { padding-block: 7px; flex-wrap: wrap; }
+.booking-confirm .button { padding: 9px 11px; font-size: 14px; }
+.booking-confirm .grow { min-width: 90px; }
+.receipt { padding: 28px 16px; text-align: center; }
+.receipt > .icon { width: 48px; height: 48px; border-radius: 50%; background: var(--sage); padding: 10px; margin-bottom: 12px; }
+.receipt p { margin: 8px 0; }
+.receipt a { display: flex; }

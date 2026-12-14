@@ -40,7 +40,7 @@ def monthly(month):
             if expiry and first_expiry <= expiry < last_expiry and expiry < timezone.localdate():
                 credit_expired += lot['units']
     return {'month':month, **counts,
-        'direct_attended':DirectLesson.objects.filter(occurred_on__gte=start.date(),occurred_on__lt=end.date()).count(),
+        'direct_attended':DirectLesson.objects.filter(occurred_on__gte=start.date(),occurred_on__lt=end.date(),void_correction__isnull=True).count(),
         'waitlist_promoted':Waitlist.objects.filter(promoted_at__gte=start,promoted_at__lt=end).count(),
         'credit_expired':credit_expired,
         'scheduled_rate':round(attended/(attended+missed)*100,1) if attended+missed else 0,

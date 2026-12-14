@@ -1,7 +1,10 @@
 from django.urls import path
-from . import auth, dashboards, students, sessions, lessons, training, waitlist, reports
+from . import auth, dashboards, students, sessions, lessons, training, waitlist, reports, corrections
 
 urlpatterns = [
+    path('coach/students/<int:pk>/credits/<int:entry_id>/corrections/', corrections.PurchaseCorrectionView.as_view()),
+    path('coach/bookings/<int:pk>/corrections/', corrections.BookingCorrectionView.as_view()),
+    path('coach/lessons/<int:pk>/void/', corrections.DirectVoidView.as_view()),
     path('coach/reports/monthly/',reports.MonthlyReportView.as_view()),
     path('student/sessions/<int:pk>/waitlist/',waitlist.JoinWaitlistView.as_view()),
     path('student/waitlist/',waitlist.StudentWaitlistView.as_view()),
@@ -25,6 +28,7 @@ urlpatterns = [
     path('coach/sessions/<int:pk>/bookings/',sessions.SessionBookingsView.as_view()),
     path('coach/sessions/<int:pk>/cancel/',sessions.CancelSessionView.as_view()),
     path('student/sessions/',sessions.StudentSessionsView.as_view()),
+    path('student/training-summary/',training.StudentTrainingSummaryView.as_view()),
     path('coach/bookings/',sessions.CoachBookingsView.as_view()),
     path('coach/bookings/<int:pk>/',sessions.BookingDetailView.as_view()),
     path('coach/bookings/<int:pk>/cancel/',sessions.CoachCancelBookingView.as_view()),
@@ -34,6 +38,7 @@ urlpatterns = [
     path('student/bookings/<int:pk>/reschedule/',sessions.StudentRescheduleView.as_view()),
     path('coach/bookings/<int:pk>/reschedule/',sessions.CoachRescheduleView.as_view()),
     path('coach/lessons/batch/',lessons.CoachBatchLessonsView.as_view()),
+    path('coach/lessons/shortcuts/',lessons.CoachLessonShortcutsView.as_view()),
     path('coach/lessons/',lessons.CoachLessonsView.as_view()),
     path('coach/lessons/<int:pk>/',lessons.CoachLessonView.as_view()),
     path('student/lessons/',lessons.StudentLessonsView.as_view()),

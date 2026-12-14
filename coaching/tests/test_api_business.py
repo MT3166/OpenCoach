@@ -183,6 +183,23 @@ class ApiBusinessTests(TestCase):
         self.assertEqual(response.status_code,200)
         self.assertEqual({row['source'] for row in response.json()['data']['items']},{'direct','booking'})
 
+    def test_h5_member_can_read_their_completed_booking_record(self):
+        course = make_session(offset=-2)
+        item = Booking.objects.create(student=self.student, session=course, operation_key=uuid.uuid4())
+        booking.finish(item.id, self.coach, 'completed')
+        training.save_record(item.id, self.coach, [{'name': '平板支撑', 'duration': 30}], '复盘')
+        detail = self.client.get(f'/api/v1/coach/students/{self.student.id}/').json()['data']
+        self.assertEqual(detail['username'], self.student.user.username)
+
+        self.client.force_login(self.student.user)
+        result = self.client.get('/api/v1/student/bookings/').json()['data']['items'][0]
+        self.assertEqual(result['record']['exercises'][0]['duration'], 30)
+        lesson = self.client.get('/api/v1/student/lessons/').json()['data']['items'][0]
+        self.assertEqual(lesson['title'], course.title)
+
+        self.client.force_login(self.other.user)
+        self.assertEqual(self.client.get('/api/v1/student/bookings/').json()['data']['items'], [])
+
     def test_training_plan_submission_and_feedback(self):
         payload = {'student_id':self.student.id,'booking_id':None,'title':'课后练习','due_date':timezone.localdate().isoformat(),'exercises':[{'name':'划船','reps':12}],'note':''}
         response = self.post('coach/plans/',payload)

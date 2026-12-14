@@ -8,7 +8,7 @@ class StageFrontendTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
             (root/'index.html').write_text('<div id="app">new pages</div>',encoding='utf-8')
-            with override_settings(OPENCOACH_FRONTEND_ENABLED=True,FRONTEND_DIST=root):
+            with override_settings(FRONTEND_DIST=root):
                 for path in ('/coach/lessons/batch/','/coach/reports/'):
                     with self.subTest(path=path):
                         response=self.client.get(path)

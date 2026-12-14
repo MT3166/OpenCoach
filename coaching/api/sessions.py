@@ -106,7 +106,8 @@ class CoachBookingsView(CoachView):
 
 class StudentBookingsView(StudentView):
     def get(self, request):
-        return success(paginate(request,booking_queryset(request,request.student),booking_data))
+        return success(paginate(request, booking_queryset(request, request.student),
+                                lambda item: booking_data(item, include_record=True)))
     def post(self, request):
         data = validated(ReserveInput,request)
         with transaction.atomic():

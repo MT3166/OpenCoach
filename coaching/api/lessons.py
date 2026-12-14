@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Value, CharField
+from django.db.models import Value, CharField, F
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -8,7 +8,8 @@ from coaching import lessons
 from coaching.errors import DomainError
 from coaching.models import DirectLesson, Booking, Student, Kind
 from .common import CoachView, StudentView, InputSerializer, StrictIntegerField, validated, success, query_day, query_int, query_choice
-from .serializers import lesson_data, wallets
+from coaching.training_summary import MUSCLE_EXERCISES
+from .serializers import lesson_data, wallets, student_data
 
 class NoteInput(InputSerializer):
     note = serializers.CharField(max_length=4000,allow_blank=True,required=False,default='')
@@ -54,6 +55,8 @@ class BatchInput(InputSerializer):
 
 def history_data(request, student=None, limit=None):
     direct = DirectLesson.objects.all()
+    if query_choice(request, 'include_voided', ('0', '1')) != '1':
+        direct = direct.filter(void_correction__isnull=True)
     booked = Booking.objects.filter(status='completed')
     if student:
         direct, booked = direct.filter(student=student), booked.filter(student=student)
@@ -68,8 +71,8 @@ def history_data(request, student=None, limit=None):
     page = query_int(request,'page',1)
     size = limit or query_int(request,'page_size',30,maximum=100)
     rows = list(combined[(page-1)*size:page*size])
-    direct_objects = {item.pk:item for item in direct.filter(pk__in=[row['pk'] for row in rows if row['source']=='direct']).select_related('student')}
-    booking_objects = {item.pk:item for item in booked.filter(pk__in=[row['pk'] for row in rows if row['source']=='booking']).select_related('student','session','record')}
+    direct_objects = {item.pk:item for item in direct.filter(pk__in=[row['pk'] for row in rows if row['source']=='direct']).select_related('student','void_correction')}
+    booking_objects = {item.pk:item for item in booked.filter(pk__in=[row['pk'] for row in rows if row['source']=='booking']).select_related('student','session','record').prefetch_related('corrections')}
     items = [lesson_data((direct_objects if row['source']=='direct' else booking_objects)[row['pk']],row['source']) for row in rows]
     return {'items':items,'pagination':{'page':page,'page_size':size,'total':combined.count()}}
 
@@ -88,6 +91,23 @@ class CoachLessonsView(CoachView):
             old = DirectLesson.objects.filter(operation_key=data['operation_key']).exists()
             item = lessons.record_direct_lesson(student,request.user,**data)
         return success(lesson_result(item),200 if old else 201)
+
+class CoachLessonShortcutsView(CoachView):
+    def get(self, request):
+        direct = DirectLesson.objects.filter(void_correction__isnull=True).order_by().values('student_id').annotate(day=F('occurred_on'))
+        booked = Booking.objects.filter(status='completed').order_by().values('student_id').annotate(day=TruncDate('session__start'))
+        rows = direct.union(booked).order_by('-day','student_id')
+        student_ids = []
+        seen = set()
+        for row in rows.iterator():
+            if row['student_id'] not in seen:
+                student_ids.append(row['student_id'])
+                seen.add(row['student_id'])
+                if len(student_ids) == 10:
+                    break
+        students = Student.objects.in_bulk(student_ids)
+        return success({'recent':[student_data(students[student_id]) for student_id in student_ids],
+                        'groups':[{'id':muscle,'exercises':list(exercises)} for muscle,exercises in MUSCLE_EXERCISES.items()]})
 
 class CoachLessonView(CoachView):
     def get(self, request, pk):
