@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmptyIllustration from '../components/EmptyIllustration.vue'
 import {ref} from 'vue'
 import type {Booking,Page} from '../api/types'
 import {write} from '../api/client'
@@ -23,7 +24,7 @@ async function cancel(id:number){const result=await run(()=>write<Booking>(`/api
   <FormFeedback :error="error" :notice="notice" />
   <ResourceState :error="loadError" :loading="loading" @retry="refresh" />
   <div v-if="data" class="booking-list">
-    <section v-if="!data.items.length" class="empty-state"><h2>还没有预约</h2><p>去选择第一节合适的课程。</p></section>
+    <section v-if="!data.items.length" class="empty-state"><EmptyIllustration scene="booking" /><h2>还没有预约</h2><p>去选择第一节合适的课程。</p></section>
     <section v-for="item in data.items" :key="item.id" class="surface booking-item desk-section">
       <div class="desk-head"><h2>{{ item.session.title }}</h2><span class="badge" :class="item.status">{{ statuses[item.status] }}</span></div>
       <p>{{ date(item.session.start) }} · {{ time(item.session.start) }} – {{ time(item.session.end) }}</p>

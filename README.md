@@ -26,7 +26,7 @@ npm --prefix frontend run build
 
 ## 手机端训练周总结
 
-沿用 Vue 3 / TypeScript / Vite、Django / DRF 和同域 Session。新增 [Vant 4.10.2](static/licenses/vant.txt) 周期标签页，按需加载组件样式。肌肉图用本地 SVG，[MIT 授权](static/licenses/react-body-highlighter.txt)随静态文件分发。
+沿用 Vue 3 / TypeScript / Vite、Django / DRF 和同域 Session。新增 [Vant 4.10.2](static/licenses/vant.txt) 周期标签页，按需加载组件样式。快捷记课和训练周报共用七个部位图标，正反面人体图用本地 SVG 按训练天数着色。
 
 启动 H5 后，教练在直接记课详情或已完课预约中补写详细动作（例如高脚杯深蹲、俯身划船、死虫式）。学员登录同一个本地实例，在「记录」顶部查看上周或切换到本周。只读接口 `/api/v1/student/training-summary/` 依据当前学员汇总两类课程，按北京时间周一至周日统计；同一部位每天最多计 1 天。原型基于小型动作词表，未识别的动作会提示，文字备注和课后练习不参与肌群统计。无需新数据库迁移或周期任务。
 

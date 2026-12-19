@@ -7,6 +7,8 @@ import type { MuscleGroup, TrainingSummary } from '../api/types'
 import { date, muscles } from '../lib/format'
 import { useResource } from '../lib/useResource'
 import MuscleMap from './MuscleMap.vue'
+import MuscleIcon from './MuscleIcon.vue'
+import EmptyIllustration from './EmptyIllustration.vue'
 import ResourceState from './ResourceState.vue'
 
 const periods = [{ id: 'previous', label: '上周' }, { id: 'current', label: '本周' }] as const
@@ -55,7 +57,10 @@ function moveTab(event: KeyboardEvent) {
               <p>{{ dateRange }}</p>
               <span v-if="data.in_progress" class="week-progress">进行中</span>
             </div>
-            <p v-if="!data.lesson_count" class="week-empty">{{ period.label }}还没有已记录的课程。</p>
+            <div v-if="!data.lesson_count" class="week-empty">
+              <EmptyIllustration scene="training" />
+              <p>{{ period.label }}还没有已记录的课程。</p>
+            </div>
             <template v-else>
               <dl class="week-metrics">
                 <div><dt>课程</dt><dd>{{ data.lesson_count }}<small> 节</small></dd></div>
@@ -68,7 +73,7 @@ function moveTab(event: KeyboardEvent) {
                   <h3>各部位训练天数</h3>
                   <dl class="region-days">
                     <div v-for="region in regions" :key="region.id">
-                      <dt><i :style="{ background: `var(--heat-${Math.min(3, region.days)})` }" aria-hidden="true" />{{ region.label }}</dt>
+                      <dt><MuscleIcon :group="region.id" :style="{ '--muscle-accent': 'var(--heat-' + Math.min(3, region.days) + ')' }" />{{ region.label }}</dt>
                       <dd>{{ region.days ? `${region.days} 天` : '无记录' }}</dd>
                     </div>
                   </dl>
@@ -79,7 +84,6 @@ function moveTab(event: KeyboardEvent) {
                 <span v-if="hasMuscleData">按教练录入的动作统计，同一部位每天最多计 1 天。</span>
                 <span v-if="data.unmapped_exercises">{{ data.unmapped_exercises }} 条动作未归类。</span>
               </p>
-              <a v-if="hasMuscleData" class="asset-credit" href="/static/licenses/react-body-highlighter.txt">肌肉图授权</a>
             </template>
           </template>
         </div>
@@ -105,13 +109,14 @@ function moveTab(event: KeyboardEvent) {
 .week-metrics small { font-size: .75rem; font-weight: 400; }
 .week-details { display: grid; gap: 12px; margin-top: 12px; }
 .region-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
-.region-days > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .8rem; }
+.region-days > div { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .8rem; }
 .region-days dt { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .region-days dd { margin: 0; white-space: nowrap; }
-.region-days i { width: 9px; height: 9px; flex: none; border: 1px solid #56655e; border-radius: 2px; }
+.region-days .muscle-icon { width: 24px; height: 24px; }
+.week-empty { text-align: center; }
 .week-empty, .week-note { margin-top: 10px; font-size: .8125rem; color: var(--muted); }
 .week-note span + span::before { content: ' '; white-space: pre; }
-.asset-credit { display: inline-flex; align-items: center; min-height: 44px; font-size: .75rem; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 350px) { .region-days { grid-template-columns: 1fr; } }
 @media (min-width: 600px) {
   .training-summary { padding: 20px; }
   .week-details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }

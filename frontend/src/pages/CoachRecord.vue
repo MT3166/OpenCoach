@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MuscleIcon from '../components/MuscleIcon.vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Button as VanButton } from 'vant'
@@ -156,7 +157,9 @@ async function save(booking?: Booking) {
       </div>
       <ResourceState :error="shortcuts.error.value" @retry="shortcuts.refresh" />
       <div v-if="choosing && shortcuts.data.value" class="body-options">
-        <button v-for="(label, key) in muscles" :key="key" type="button" :aria-pressed="bodyPart === key" @click="bodyPart = key">{{ label }}</button>
+        <button v-for="(label, key) in muscles" :key="key" type="button" :aria-pressed="bodyPart === key" @click="bodyPart = key">
+          <MuscleIcon :group="key" />{{ label }}
+        </button>
       </div>
       <div v-if="choosing" class="exercise-options">
         <button v-for="name in choices" :key="name" type="button" :aria-pressed="exercises.some(row => row.name === name)" @click="toggle(name)">{{ name }}</button>

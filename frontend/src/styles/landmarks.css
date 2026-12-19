@@ -50,6 +50,8 @@
 .desk-head a svg, .desk-title a svg, .inline-action svg { width: 16px; }
 .spotlight { background: #124c3c; color: #fff; border-radius: 20px; padding: 18px; }
 .next-lesson { display: block; }
+.empty-lesson { display: flow-root; }
+.empty-lesson .empty-art { float: right; width: min(41%, 132px); margin: 0 0 0 6px; }
 .spot-top { font-size: 14px; color: #d2eee1; margin-bottom: 8px; }
 .spot-time { font-size: 38px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 8px; }
 .spot-time span { font-size: 16px; font-weight: 450; letter-spacing: 0; color: #d2eee1; }
@@ -111,7 +113,8 @@
 .wallet-options span { color: var(--muted); font-size: 12px; }
 .landmark .wallet-options [aria-pressed=true] { background: var(--sage); border-color: var(--forest); }
 .landmark .body-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
-.landmark .body-options button { background: transparent; padding: 0; }
+.landmark .body-options button { display: grid; place-items: center; gap: 2px; background: var(--paper); padding: 6px 0; font-size: 13px; }
+.body-options button[aria-pressed=true] .muscle-icon { color: #fff; --muscle-accent: #83d7a6; }
 .landmark .body-options [aria-pressed=true], .landmark .exercise-options [aria-pressed=true] { background: var(--forest); color: white; }
 .exercise-options { border-top: 1px solid var(--line); padding: 10px 0; }
 .landmark .desk-head .exercise-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; }

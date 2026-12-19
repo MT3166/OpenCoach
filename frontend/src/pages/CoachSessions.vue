@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmptyIllustration from '../components/EmptyIllustration.vue'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Course, Page, Kind } from '../api/types'
@@ -33,7 +34,7 @@ async function create(){const result=await run(()=>write<Course>('/api/v1/coach/
   <ResourceState :error="loadError" :loading="loading" @retry="refresh" />
   <div v-if="data" class="desk-section">
     <div class="desk-head"><h2>课程安排</h2></div>
-    <p v-if="!data.items.length" class="empty-note">这个筛选下还没有课程。</p>
+    <div v-if="!data.items.length" class="empty-state"><EmptyIllustration scene="schedule" /><p>这个筛选下还没有课程。</p></div>
     <RouterLink v-for="item in data.items" :key="item.id" :to="`/coach/sessions/${item.id}/`" class="desk-row list-row"><div class="time-column"><strong>{{ time(item.start) }}</strong><small>{{ date(item.start) }}</small></div><div class="grow"><h3>{{ item.title }}</h3><p>{{ item.location }} · {{ kinds[item.kind] }}</p></div><span class="badge">{{ item.cancelled?'已取消':`${item.occupied}/${item.capacity}人` }}</span></RouterLink>
   </div>
   <Pagination v-if="data" :page="page" :page-size="data.pagination.page_size" :total="data.pagination.total" @change="page=$event" />

@@ -2,51 +2,75 @@
 import type { MuscleGroup } from '../api/types'
 
 defineProps<{ days: Record<MuscleGroup, number> }>()
-
-const figures = [
+const legend = ['无记录', '1 天', '2 天', '3 天及以上']
+const figures: { label: string; regions: Partial<Record<MuscleGroup, string>> }[] = [
   {
     label: '正面',
-    outline: 'M56,24 51,33 51,39 62,40 71,45 69,37 63,35 58,31ZM29,45 30,37 36,35 44,24 49,34 49,39 38,40ZM42,3 40,12 42,20 50,25 58,19 59,10 57,2 50,0ZM34,140 36,151 35,157 30,157 27,153 27,147 30,144ZM66,140 72,148 72,152 70,157 65,157 63,151Z',
     regions: {
-      chest: 'M52,42 51,55 58,58 68,56 71,47 62,42ZM30,47 31,56 41,58 48,55 48,42 38,42Z',
-      core: 'M69,63 67,57 59,60 60,83 66,79 67,70ZM34,78 31,63 32,57 41,59 39,63 39,84ZM56,59 58,64 58,93 55,104 51,108 51,57ZM44,59 49,57 48,107 44,104 41,91 41,64Z',
-      arms: 'M17,68 18,71 23,66 29,54 28,49 20,56ZM71,49 70,55 76,66 82,72 83,69 79,56ZM69,56 69,62 76,73 78,70 76,67ZM22,69 30,56 30,61 23,73ZM6,89 10,75 15,70 16,74 19,73 4,98 0,100ZM84,70 83,73 80,73 95,98 100,100 93,89 90,76ZM78,72 78,78 80,84 92,101 95,100ZM7,101 19,84 22,77 21,72 5,99Z',
-      shoulders: 'M78,53 79,41 71,36 71,47ZM28,47 21,53 20,41 24,37 29,37 27,43Z',
-      glutes: 'M53,110 54,125 65,94 60,93 57,104ZM48,111 45,125 35,94 40,92 44,105Z',
-      legs: 'M35,99 37,108 37,128 34,137 31,133 28,111 29,101 32,95ZM63,106 67,95 70,101 71,112 68,133 65,138 62,129 62,111ZM39,129 38,112 44,129 40,146 36,147 36,140ZM60,146 56,129 61,114 61,130 64,140 63,147ZM33,138 27,146 27,114 29,133ZM72,113 74,124 73,146 67,138 70,133ZM71,160 73,153 80,168 78,188 80,196 75,196ZM25,195 28,160 26,154 21,168 22,188 21,196ZM73,195 70,159 65,158 64,165 66,177ZM36,158 35,177 27,195 30,159Z',
+      shoulders: 'M76 36Q95 34 93 55Q85 53 81 45Z',
+      chest: 'M61 40Q68 36 76 38L83 49Q82 59 69 58L61 56Z',
+      core: [
+        'M61 59Q67 58 71 61L70 68L61 67Z M61 69L70 70L69 77L61 76Z',
+        'M61 78L69 79L68 86L61 87Z M61 89L68 88L66 101L61 106Z',
+        'M73 59L81 55L79 64L73 68Z M72 70L79 66L77 78L71 83Z',
+        'M71 85L77 80L79 91L68 99Z',
+      ].join(' '),
+      arms: [
+        'M85 52Q96 56 96 73L91 77Q84 69 85 52Z M83 53L84 67L90 78Q83 74 82 66Z',
+        'M97 75Q105 78 106 92L111 106L107 107L96 87L93 79Z',
+        'M91 80Q96 89 105 108L99 102Q89 91 91 80Z',
+      ].join(' '),
+      legs: [
+        'M80 94Q91 113 82 148L79 136Q82 112 72 102Z',
+        'M71 104Q83 113 77 141L73 149Q68 127 71 104Z',
+        'M62 111L69 104L68 129Q63 122 62 111Z M69 131Q76 148 71 153Q65 150 69 131Z',
+        'M81 140L81 154L76 151Z M80 163Q88 172 84 188L82 208L78 184Z',
+        'M73 164L78 162L76 185L80 208Q70 184 73 164Z',
+      ].join(' '),
     },
   },
   {
     label: '背面',
-    outline: 'M51,0 46,1 41,6 40,13 45,20 56,20 59,14 60,5 56,1ZM34,153 31,159 34,166 37,163ZM66,154 63,163 67,166 69,159Z',
     regions: {
-      back: 'M45,22 48,22 48,65 38,53 35,41 31,37 39,33 44,27ZM52,22 56,22 57,27 61,33 69,37 65,40 62,53 52,65 53,38ZM31,39 28,49 29,55 34,75 47,71 47,66 37,54 34,41ZM69,39 72,49 71,56 66,75 53,71 53,66 63,54 66,42ZM48,73 34,77 35,83 49,102 47,83ZM52,73 66,77 65,83 51,102 53,84Z',
-      shoulders: 'M29,37 23,39 17,44 18,54 27,46ZM71,37 78,40 83,45 82,54 72,45Z',
-      arms: 'M27,50 18,56 14,72 17,82 22,64 27,56ZM74,50 82,56 86,73 83,82 78,63 73,56ZM27,58 27,69 23,75 19,77 23,66ZM73,58 77,65 80,77 77,75 73,69ZM86,76 91,83 93,94 100,106 96,104 84,84ZM14,76 0,106 4,104 16,83ZM81,80 77,78 79,85 93,109 94,105ZM19,80 22,78 21,84 7,109 5,105Z',
-      glutes: 'M45,100 30,109 31,126 47,121 49,115ZM55,99 51,114 52,121 68,126 70,119 69,109ZM48,123 41,126 45,144 49,129ZM52,123 59,126 55,144 51,129Z',
-      legs: 'M29,122 31,129 37,126 34,150 29,158 27,131ZM71,122 69,129 64,126 66,150 71,158 74,132ZM39,126 44,146 40,167 36,153 37,135ZM62,126 64,153 60,167 56,146ZM29,160 25,180 24,193 26,197 29,193 32,167ZM37,165 33,172 31,180 30,192 34,200 39,191 39,169ZM63,165 61,169 62,191 66,200 71,192 67,170ZM71,160 76,179 77,193 74,197 72,194 68,168ZM29,196 30,196 34,202 31,220 27,198ZM70,196 74,198 70,220 67,202Z',
+      shoulders: 'M77 37Q92 34 93 54Q82 49 77 37Z',
+      back: [
+        'M61 29L66 25Q68 33 77 36L71 41Q66 54 61 59Z',
+        'M73 42L77 39L83 50Q80 57 69 56Z M62 61L68 57Q78 60 82 53L78 70L66 82Z',
+        'M61 64L65 83L61 97Z M67 82L77 73L78 89L63 97Z',
+      ].join(' '),
+      arms: [
+        'M84 51L92 55Q96 63 96 75L91 71Z M83 52L89 72L90 78Q81 70 83 52Z',
+        'M96 76Q106 80 106 95L111 107L104 101Z M91 78L95 79L104 107Q91 92 91 78Z',
+      ].join(' '),
+      glutes: 'M62 100L78 91L83 103Q71 99 62 110Z M61 113Q72 98 83 105L85 117Q74 123 62 116Z',
+      legs: [
+        'M63 118L69 120L71 142Q65 133 63 118Z M71 121L80 120L76 144L73 151Z',
+        'M82 119L85 118Q85 140 80 153L78 145Z',
+        'M73 162Q81 165 77 188Q68 183 73 162Z M79 162Q87 167 84 186L79 190Z',
+        'M74 188L80 193L81 209Z M81 191L85 188L83 207Z',
+      ].join(' '),
     },
   },
-] satisfies { label: string; outline: string; regions: Partial<Record<MuscleGroup, string>> }[]
-
-const legend = ['无记录', '1 天', '2 天', '3 天及以上']
+]
 </script>
 
 <template>
   <figure class="muscle-map">
     <div class="muscle-figures" aria-hidden="true">
       <div v-for="figure in figures" :key="figure.label">
-        <svg viewBox="-3 -4 106 228" focusable="false">
-          <path :d="figure.outline" fill="var(--heat-neutral)" />
-          <path v-for="(points, group) in figure.regions" :key="group" :d="points"
-            :fill="`var(--heat-${Math.min(3, days[group])})`" stroke="var(--heat-paper)" stroke-width=".9" stroke-linejoin="round" />
+        <svg viewBox="0 0 120 232" focusable="false" stroke-linejoin="round">
+          <path fill="var(--heat-neutral)" d="M60 3C47 3 49 13 50 19L54 26V30L44 35Q27 34 26 51L22 74Q15 80 14 94L8 108L4 112L2 119L6 116L5 126L10 124L14 115L15 109L25 95L31 81L37 70L39 61L42 77L40 91Q29 112 38 147L39 159Q31 174 36 193L37 210L29 222Q26 227 37 226L45 222L43 208L49 181L48 164L51 151L59 116H61L69 151L72 164L71 181L77 208L75 222L83 226Q94 227 91 222L83 210L84 193Q89 174 81 159L82 147Q91 112 80 91L78 77L81 61L83 70L89 81L95 95L105 109L106 115L110 124L115 126L114 116L118 119L116 112L112 108L106 94Q105 80 98 74L94 51Q93 34 76 35L66 30V26L70 19C71 13 73 3 60 3Z" />
+          <g v-for="side in ['translate(0)', 'translate(120 0) scale(-1 1)']" :key="side" :transform="side">
+            <path v-for="(shape, group) in figure.regions" :key="group" :d="shape" :data-group="group"
+              :fill="'var(--heat-' + Math.min(3, days[group]) + ')'" stroke="var(--heat-paper)" stroke-width="1.3" />
+          </g>
         </svg>
         <span>{{ figure.label }}</span>
       </div>
     </div>
     <figcaption class="muscle-legend">
       <span v-for="(label, index) in legend" :key="label">
-        <i :style="{ background: `var(--heat-${index})` }" aria-hidden="true" />{{ label }}
+        <i :style="{ background: 'var(--heat-' + index + ')' }" aria-hidden="true" />{{ label }}
       </span>
     </figcaption>
   </figure>
@@ -54,10 +78,11 @@ const legend = ['无记录', '1 天', '2 天', '3 天及以上']
 
 <style scoped>
 .muscle-map { margin: 0; min-width: 0; }
-.muscle-figures { display: flex; justify-content: center; gap: 18px; align-items: end; text-align: center; background: var(--heat-paper); border-radius: 10px; padding: 10px 8px 8px; }
-.muscle-figures svg { display: block; width: 86px; max-width: 100%; height: 170px; }
+.muscle-figures { display: flex; justify-content: center; gap: 14px; text-align: center; background: var(--heat-paper); border-radius: 14px; padding: 12px 8px 8px; }
+.muscle-figures > div { min-width: 0; }
+.muscle-figures svg { display: block; width: 112px; max-width: 100%; height: auto; margin: auto; }
 .muscle-figures span { font-size: .75rem; color: var(--muted); }
-.muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-top: 8px; font-size: .75rem; }
+.muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 8px; font-size: .75rem; }
 .muscle-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.muscle-legend i { width: 10px; height: 10px; border: 1px solid #56655e; border-radius: 2px; }
+.muscle-legend i { width: 10px; height: 10px; border: 1px solid #56655e; border-radius: 3px; }
 </style>

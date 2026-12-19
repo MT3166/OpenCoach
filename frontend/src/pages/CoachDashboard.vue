@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmptyIllustration from '../components/EmptyIllustration.vue'
 import type { CoachDashboard } from '../api/types'
 import { useResource } from '../lib/useResource'
 import { date, time, kinds } from '../lib/format'
@@ -23,7 +24,7 @@ const { data, error, loading, refresh } = useResource<CoachDashboard>(() => '/ap
         <h2>{{ data.next_session.title }}</h2>
         <p>{{ data.next_session.student_names.join('、') || '暂无学员预约' }} · {{ data.next_session.location }}</p>
       </RouterLink>
-      <div v-else class="next-lesson">
+      <div v-else class="next-lesson empty-lesson"><EmptyIllustration scene="schedule" />
         <div class="spot-top">下一节课</div>
         <h2>还没有后续排课</h2>
         <RouterLink to="/coach/sessions/" class="inline-action">去排课 <Icon name="arrow" /></RouterLink>

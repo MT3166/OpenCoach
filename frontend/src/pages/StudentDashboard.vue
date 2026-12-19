@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmptyIllustration from '../components/EmptyIllustration.vue'
 import { computed } from 'vue'
 import type { MuscleGroup, StudentDashboard } from '../api/types'
 import { useResource } from '../lib/useResource'
@@ -37,7 +38,7 @@ const trained = computed(() => {
         <div class="spot-time">{{ time(next.start) }} <span>至 {{ time(next.end) }}</span></div>
         <h2>{{ next.title }}</h2><p>{{ kinds[next.kind] }} · {{ next.location }}</p>
       </RouterLink>
-      <div v-else class="next-lesson"><h2>下一节课还没约</h2></div>
+      <div v-else class="next-lesson empty-lesson"><EmptyIllustration scene="booking" /><h2>下一节课还没约</h2></div>
       <div class="spot-actions"><RouterLink class="highlight-action" to="/student/sessions/"><Icon name="calendar" />{{ next ? '继续约课' : '去约课' }}</RouterLink></div>
     </section>
     <section class="desk-section progress-week">

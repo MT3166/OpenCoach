@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmptyIllustration from '../components/EmptyIllustration.vue'
 import {ref} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import type {Course,Booking,Page,Student,Wallet} from '../api/types'
@@ -24,7 +25,7 @@ async function joinWaitlist(item:Course){if(!waitKeys.has(item.id))waitKeys.set(
   <FormFeedback :error="error" :notice="notice" />
   <ResourceState :error="loadError || profile.error.value" :loading="loading && !data" @retry="refresh();profile.refresh()" />
   <div v-if="data" class="course-grid">
-    <div v-if="!data.items.length" class="empty-state"><h2>这个时间还没有可约课程</h2><p>换个日期看看，或联系教练安排。</p></div>
+    <div v-if="!data.items.length" class="empty-state"><EmptyIllustration scene="schedule" /><h2>这个时间还没有可约课程</h2><p>换个日期看看，或联系教练安排。</p></div>
     <section v-for="item in data.items" :key="item.id" class="surface course desk-section">
       <div class="desk-head"><h2>{{item.title}}</h2><span class="badge">{{kinds[item.kind]}}</span></div>
       <p class="course-date">{{date(item.start,{weekday:'short'})}}</p>
